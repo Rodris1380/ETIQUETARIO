@@ -4,16 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Etiquetario</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="script.js" defer></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <div class="editor-panel">
-            <h2>🏷️ Editor de Etiquetas - Bobina 30x80mm</h2>
+            <h2>🏷️Editor de Etiquetas🏷️</h2>
             
             <div class="form-group">
                 <label for="productNameInput">Nome do Produto:</label>
-                <input type="text" id="productNameInput" placeholder="Digite o nome do produto" value="PRODUTO EXEMPLO">
+                <input type="text" id="productNameInput" placeholder="Digite o nome do produto" maxlength="30">
             </div>
             
             <div class="form-group">
@@ -37,7 +39,7 @@
                     <button type="button" onclick="selectUnit('kg')" class="unit-btn">kg</button>
                     <button type="button" onclick="selectUnit('g')" class="unit-btn">g</button>
                     <button type="button" onclick="selectUnit('L')" class="unit-btn">L</button>
-                    <button type="button" onclick="selectUnit('mL')" class="unit-btn selected">mL</button>
+                    <button type="button" onclick="selectUnit('mL')" class="unit-btn">mL</button>
                 </div>
             </div>
             
@@ -56,196 +58,20 @@
         
         <div class="preview-area">
             <div class="etiqueta-bobina" id="etiquetaParaSalvar">
-                <!-- Nome do Produto -->
-                <div class="product-name" id="productNameDisplay">
-                    PRODUTO EXEMPLO
+                <!-- Topo: Nome do Produto + Unidade -->
+                <div class="header-line">
+                    <span class="product-name" id="productNameDisplay"></span>
+                    <span class="unit-display" id="unitDisplay">mL</span>
                 </div>
-                
-                <!-- Linha do Preço e Unidade -->
-                <div class="price-unit-line">
-                    <div class="price-line">
-                        <div class="real-symbol">R$</div>
-                        <div class="price-value" id="priceDisplay">13,99</div>
-                    </div>
-                    <div class="unit-display" id="unitDisplay">mL</div>
+
+                <!-- Preço -->
+                <div class="price-line">
+                    <span class="real-symbol">R$</span>
+                    <span class="price-value" id="priceDisplay">13,99</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Script para captura de tela (html2canvas) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    
-    <script>
-    let selectedUnit = 'mL';
-    
-    function selectUnit(unit) {
-        selectedUnit = unit;
-        
-        // Atualizar apenas os unit-btn do editor
-        document.querySelectorAll('.unit-btn').forEach(btn => {
-            btn.classList.remove('selected');
-        });
-        
-        // Marcar o botão selecionado
-        document.querySelectorAll('.unit-btn').forEach(btn => {
-            if (btn.textContent === unit || btn.textContent.includes(unit)) {
-                btn.classList.add('selected');
-            }
-        });
-        
-        // Atualizar display na etiqueta
-        document.getElementById('unitDisplay').textContent = unit;
-        atualizarEtiqueta(); // Atualizar tudo
-    }
-    
-    function atualizarEtiqueta() {
-        // Atualizar nome do produto
-        const productName = document.getElementById('productNameInput').value || 'PRODUTO EXEMPLO';
-        document.getElementById('productNameDisplay').textContent = productName.toUpperCase();
-        
-        // Atualizar preço
-        const reais = document.getElementById('priceReais').value || '00';
-        const centavos = document.getElementById('priceCentavos').value || '00';
-        const precoFormatado = `${reais},${centavos.padStart(2, '0')}`;
-        
-        // Atualizar display do preço
-        document.getElementById('priceDisplay').textContent = precoFormatado;
-        
-        // Atualizar unidade
-        document.getElementById('unitDisplay').textContent = selectedUnit;
-    }
-    
-    // FUNÇÃO PARA SALVAR COMO IMAGEM
-    function salvarComoImagem() {
-        const elemento = document.getElementById('etiquetaParaSalvar');
-        
-        // Configurações para captura de tela
-        html2canvas(elemento, {
-            scale: 2, // Melhor qualidade
-            backgroundColor: '#ffffff',
-            allowTaint: false,
-            useCORS: true
-        }).then(canvas => {
-            // Criar link para download
-            const link = document.createElement('a');
-            link.download = `etiqueta-${Date.now()}.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-        }).catch(error => {
-            console.error('Erro ao salvar imagem:', error);
-            alert('Erro ao salvar imagem. Tente novamente.');
-        });
-    }
-    
-    // FUNÇÃO PARA IMPRIMIR
-    function imprimirEtiqueta() {
-        // Criar uma nova janela para impressão
-        const printWindow = window.open('', '_blank');
-        
-        // Obter os dados atuais da etiqueta
-        const productName = document.getElementById('productNameDisplay').textContent;
-        const priceDisplay = document.getElementById('priceDisplay').textContent;
-        const unitDisplay = document.getElementById('unitDisplay').textContent;
-        
-        // Criar o conteúdo para impressão
-        printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Imprimir Etiqueta</title>
-                <style>
-                    body {
-                        margin: 0;
-                        padding: 0;
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        min-height: 100vh;
-                        background: white;
-                        font-family: 'Arial Black', Arial, sans-serif;
-                    }
-                    .etiqueta-impressao {
-                        width: 80mm;
-                        height: 30mm;
-                        border: 1px solid #000;
-                        background: white;
-                        padding: 3mm;
-                        display: flex;
-                        flex-direction: column;
-                        justify-content: space-between;
-                    }
-                    .product-name {
-                        font-size: 14px;
-                        font-weight: bold;
-                        text-align: left;
-                        margin-bottom: 5px;
-                        text-transform: uppercase;
-                    }
-                    .price-unit-line {
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                    }
-                    .price-line {
-                        display: flex;
-                        align-items: center;
-                        gap: 2px;
-                    }
-                    .real-symbol {
-                        font-size: 20px;
-                        font-weight: bold;
-                    }
-                    .price-value {
-                        font-size: 50px;
-                        font-weight: bold;
-                    }
-                    .unit-display {
-                        font-size: 28px;
-                        font-weight: bold;
-                    }
-                    @media print {
-                        body { margin: 0; }
-                        .etiqueta-impressao {
-                            border: none;
-                            margin: 0;
-                        }
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="etiqueta-impressao">
-                    <div class="product-name">${productName}</div>
-                    <div class="price-unit-line">
-                        <div class="price-line">
-                            <div class="real-symbol">R$</div>
-                            <div class="price-value">${priceDisplay}</div>
-                        </div>
-                        <div class="unit-display">${unitDisplay}</div>
-                    </div>
-                </div>
-                <script>
-                    window.onload = function() {
-                        window.print();
-                        setTimeout(function() {
-                            window.close();
-                        }, 1000);
-                    };
-                <\/script>
-            </body>
-            </html>
-        `);
-        
-        printWindow.document.close();
-    }
-    
-    // Inicializar
-    atualizarEtiqueta();
-    
-    // Event listeners para atualização em tempo real
-    document.getElementById('productNameInput').addEventListener('input', atualizarEtiqueta);
-    document.getElementById('priceReais').addEventListener('input', atualizarEtiqueta);
-    document.getElementById('priceCentavos').addEventListener('input', atualizarEtiqueta);
-    </script>
 </body>
 </html>
